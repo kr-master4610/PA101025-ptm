@@ -1,30 +1,24 @@
-"""
-URL configuration for config project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/6.0/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
 from django.contrib import admin
-from django.urls import path, include
-
-from test_app.views import greetings
+from django.urls import path
+from test_app.views import (
+    TaskListCreateView,
+    TaskDetailView,
+    SubTaskListCreateView,
+    SubTaskDetailView,
+    task_statistics_api,
+    greetings
+)
 
 urlpatterns = [
-    path('admin/', admin.site.urls), # происходит редирект на N маршрутов от DJango
-    path('home-page/', greetings),   # происходит выполнение логики функции
+    path('admin/', admin.site.urls),
+    path('greetings/', greetings, name='greetings'),
 
-    # тут мы регистрируем наши представления (функции-вьюшки)
-    # первый аргумент -- строковый кусочек пути запроса
-    # второй аргумент -- действие, которое должно отработать, если есть совпадение по строковому пути (у нас это редирект, перенаправление)
-    path('api/v1/', include('library.urls')),
+    # Эндпоинты для главных задач (Generic Views)
+    path('api/tasks/', TaskListCreateView.as_view(), name='task-list-create'),
+    path('api/tasks/<int:pk>/', TaskDetailView.as_view(), name='task-detail'),
+    path('api/tasks/stats/', task_statistics_api, name='task-stats'),
+
+    # Эндпоинты для подзадач (Generic Views)
+    path('api/subtasks/', SubTaskListCreateView.as_view(), name='subtask-list-create'),
+    path('api/subtasks/<int:pk>/', SubTaskDetailView.as_view(), name='subtask-detail'),
 ]
